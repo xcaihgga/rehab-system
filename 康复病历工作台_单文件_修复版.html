@@ -5340,11 +5340,11 @@ const CASE_LIBRARY = [
 const DISEASE_KEYWORDS = [
   /* 新增病种的关键词故意收窄（只认术式/特征词），避免把普通脑卒中、糖尿病抢走 */
   { key: 'distalRadius', name: '桡骨远端骨折术后',
-    words: ['桡骨远端', 'Colles', '史密斯骨折', '腕部骨折术后'] },
+    words: ['桡骨远端', 'Colles', '史密斯骨折', '腕部骨折术后', '桡骨远端骨折', '腕部骨折', 'Colles骨折', '腕关节僵硬', '桡骨远端内固定', '腕屈伸受限', '握力下降'] },
   { key: 'lumbarPostop', name: '腰椎术后',
     words: ['腰椎术后', '椎间盘摘除', '椎管扩大', '腰椎融合', '腰椎内固定'] },
   { key: 'facialPalsy', name: '特发性面神经炎',
-    words: ['面神经炎', '周围性面瘫', '面瘫', '闭目不全', 'House-Brackmann', '贝尔麻痹'] },
+    words: ['面神经炎', '周围性面瘫', '面瘫', '闭目不全', 'House-Brackmann', '贝尔麻痹', '面神经麻痹', 'Bell麻痹', '额纹变浅', '鼻唇沟变浅', '面部僵硬', '鼓腮漏气', '示齿不对称'] },
   { key: 'shoulderHand', name: '肩手综合征',
     words: ['肩手综合征', '手部肿胀', '反射性交感神经', 'CRPS'] },
   { key: 'dpgp', name: '糖尿病周围神经病变',
@@ -5352,7 +5352,7 @@ const DISEASE_KEYWORDS = [
   { key: 'icuAw', name: '重症后康复（ICU-AW）',
     words: ['ICU获得性', 'ICU 获得性', '重症后', '机械通气后', '脓毒症后'] },
   { key: 'stroke', name: '脑卒中（偏瘫）',
-    words: ['偏瘫', '肢体无力', '肢体活动不利', '言语不清', '吞咽障碍', '呛咳', '脑梗', '脑出血', '脑卒中', '半身不遂', '口角歪斜', '构音障碍', '脑梗死', '中风'] /* 移除"失语"：正主是 aphasia；加"吞咽障碍" */ },
+    words: ['偏瘫', '肢体无力', '肢体活动不利', '言语不清', '吞咽障碍', '吞咽困难', '呛咳', '脑梗', '脑出血', '脑卒中', '半身不遂', '口角歪斜', '构音障碍', '脑梗死', '脑干梗死', '小脑梗死', '中风'] /* 移除"失语"：正主是 aphasia；加"吞咽困难/脑干梗死/小脑梗死"：前者与"吞咽障碍"同义，后两者"脑"与"梗"之间被字隔开，"脑梗"子串匹配不到 */ },
   { key: 'neckback', name: '颈肩腰腿痛',
     words: ['腰痛', '腰椎间盘', '颈椎', '坐骨神经', '放射痛', '颈肩', '腰突', '腿部麻木', '下肢麻木', '腰肌劳损', '颈椎病'] /* 移除"肩周"：正主是 frozenShoulder */ },
   { key: 'ortho', name: '骨科术后',
@@ -5374,7 +5374,7 @@ const DISEASE_KEYWORDS = [
   { key: 'chronicPain', name: '慢性疼痛综合征',
     words: ['慢性疼痛', '慢性肌痛', '纤维肌痛', '慢性疲劳', '复杂区域疼痛', 'CRPS', '带状疱疹后遗', '神经病理性疼痛'] },
   { key: 'dementia', name: '老年性认知障碍',
-    words: ['认知障碍', '痴呆', '阿尔茨海默', '血管性痴呆', '记忆力下降', '定向障碍', '认知减退', 'MMSE'] },
+    words: ['认知障碍', '痴呆', '阿尔茨海默', '血管性痴呆', '记忆力下降', '定向障碍', '认知减退'] /* 移除"MMSE"：量表分在很多患者文本里都会出现，单看 MMSE 会把非痴呆患者误判为痴呆 */ },
   { key: 'cerebralPalsy', name: '脑性瘫痪',
     words: ['脑瘫', '脑性瘫痪', '痉挛型', '不随意运动型', '手足徐动', '剪刀步态', '踝阵挛', '运动发育落后', '尖足', '足尖着地', '肌张力高'] },
   { key: 'diabeticFoot', name: '糖尿病足',
@@ -5382,7 +5382,7 @@ const DISEASE_KEYWORDS = [
   { key: 'paraplegia', name: '截瘫',
     words: ['截瘫', '下肢瘫痪', '痉挛性截瘫', '双下肢无力', '二便失禁', '脊髓型颈椎病', '胸腰段', '下肢痉挛', '轮椅转移', '二便障碍', '截瘫康复'] },
   { key: 'multipleSclerosis', name: '多发性硬化',
-    words: ['多发性硬化', 'MS', '缓解复发', '时间多发性', '空间多发性', '视神经脊髓炎', 'NMO', '激素冲击', '视神经炎', 'EDSS', '寡克隆带', 'DMT', '多发硬化'] },
+    words: ['多发性硬化', '缓解复发', '时间多发性', '空间多发性', '视神经脊髓炎', 'NMO', '激素冲击', '视神经炎', 'EDSS', '寡克隆带', 'DMT', '多发硬化'] /* 移除裸"MS"：2 字符子串会撞上"MMSE"（m-MS-e）等，把只提了量表分的患者误判为多发硬化；特异词"多发性硬化/多发硬化/EDSS/寡克隆带"仍在，真患者不会漏 */ },
   { key: 'tbi', name: '颅脑外伤',
     words: ['颅脑外伤', '脑外伤', '颅脑损伤', '脑挫裂伤', '硬膜下血肿', '硬膜外血肿', '弥漫性轴索损伤', '去骨瓣减压', '创伤性脑损伤', 'TBI'] },
   { key: 'tha', name: '全髋关节置换术后',
@@ -5393,8 +5393,6 @@ const DISEASE_KEYWORDS = [
     words: ['肩袖修复', '肩袖修补', '肩袖撕裂', '肩袖损伤术后', '肩峰成形', '肩关节镜术后', '肩袖修补术后', '外展无力', '抬举无力', '夜间肩痛', '肩袖损伤'] },
   { key: 'acl', name: '前交叉韧带重建术后',
     words: ['前交叉韧带', 'ACL重建', '交叉韧带重建', 'ACL术后', '韧带重建术后', '前交叉韧带断裂', '打软腿', '膝关节不稳', 'ACL 损伤', '运动时膝痛'] },
-  { key: 'distalRadius', name: '桡骨远端骨折术后',
-    words: ['桡骨远端骨折', '桡骨远端', '腕部骨折', 'Colles骨折', '史密斯骨折', '腕关节僵硬', '腕部骨折术后', '桡骨远端内固定', '腕屈伸受限', '握力下降'] },
   { key: 'handInjury', name: '手外伤 / 肌腱修复术后',
     words: ['手外伤', '肌腱修复', '肌腱吻合', '屈肌腱损伤', '伸肌腱损伤', '指骨骨折', '断指再植', '手部开放性损伤', '手部挤压伤'] },
   { key: 'amputation', name: '截肢术后',
@@ -5403,8 +5401,6 @@ const DISEASE_KEYWORDS = [
     words: ['慢阻肺', '慢性阻塞性肺疾病', '慢性阻塞性肺', '肺康复', '肺气肿', '呼吸康复', 'COPD', 'GOLD'] },
   { key: 'cardiac', name: '心脏康复（PCI / CABG 术后）',
     words: ['心脏康复', '冠脉支架', '支架植入', '冠脉搭桥', '冠状动脉旁路', '经皮冠状动脉', 'PCI术后', 'CABG', '心梗后', '心肌梗死后', '心梗', 'PCI'] },
-  { key: 'facialPalsy', name: '周围性面神经麻痹',
-    words: ['面瘫', '面神经炎', '面神经麻痹', '周围性面瘫', '贝尔麻痹', 'Bell麻痹', '闭目不全', '额纹变浅', '鼻唇沟变浅', '面部僵硬', '鼓腮漏气', '示齿不对称'] },
   { key: 'vestibular', name: '前庭康复（眩晕）',
     words: ['眩晕', '发作性眩晕', '位置性眩晕', '耳石症', 'BPPV', '前庭', '后半规管', '变位试验', 'Dix-Hallpike', '眼震', '头晕伴恶心'] },
   { key: 'peripheralNerve', name: '周围神经损伤',
@@ -5487,7 +5483,7 @@ const detectDisease = (text) => {
       }
     });
   }
-  return best || 'geriatric';
+  return best || null; // 未命中返回 null：调用方据此提示用户手选病种，不再静默套用「老年慢病」模板
 };
 
 /* ============================================================
@@ -29323,7 +29319,7 @@ function viewAdmit(p) {
     secBlock('goal', '07', '康复问题与目标',
       '<div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap">' +
       '<button class="btn small solid" data-action="fill-template">按病种模板补全所有空字段</button>' +
-      '<span style="font-size:10.5px;color:var(--faint);align-self:center">已识别病种：' + esc((DISEASE_KEYWORDS.find((x) => x.key === (p.diseaseKey || 'geriatric')) || {}).name || '老年慢病') + ' · 只填空的，已填的不覆盖</span>' +
+      '<span style="font-size:10.5px;color:var(--faint);align-self:center">已识别病种：' + esc((p.diseaseKey && (DISEASE_KEYWORDS.find((x) => x.key === p.diseaseKey) || {}).name) || '未识别') + ' · ' + (p.diseaseKey ? '只填空的，已填的不覆盖' : '未匹配到病种模板，请到「鉴别诊断」下拉选择病种，或新建患者时手选模板') + '</span>' +
       '</div>' +
       '<div class="pill-row" style="margin-bottom:10px">' + r.problems.map((d, i) => '<span class="tag-pill editable">' + esc(d) + '<button data-action="remove-problem" data-i="' + i + '" title="删除">×</button></span>').join('') +
       '<button class="add-inline" data-action="add-problem">+ 添加问题</button>' +
@@ -30382,7 +30378,7 @@ function viewCourse(p) {
 
   const ddx = p.record.diffDx || {};
   const schedKey = ddx.key && COURSE_SCHEDULE[ddx.key] ? ddx.key : detectDisease((p.record.present || '') + ' ' + (p.diagShort || ''));
-  const schedName = (DISEASE_KEYWORDS.find((x) => x.key === schedKey) || {}).name || '老年慢病';
+  const schedName = (schedKey && (DISEASE_KEYWORDS.find((x) => x.key === schedKey) || {}).name) || '未识别（用通用日程）';
   // 按入院日期算"今天住院第几天"，把日程里对应的节点标出来，省得自己数
   const dayNo = p.admitDate ? Math.max(1, daysBetween(p.admitDate) + 1) : 0;
   const schedList = COURSE_SCHEDULE[schedKey] || COURSE_SCHEDULE['geriatric'];
@@ -30916,7 +30912,7 @@ function qcPrint() {
   const p = P();
   if (!p) { toast('先选一位患者再打印'); return; }
   $('#printRoot').innerHTML = qcSheetHtml(p);
-  setTimeout(() => window.print(), 60);
+  setTimeout(() => { window.__printPrepped = true; window.print(); }, 60);
 }
 
 function computeQC() {
@@ -32532,6 +32528,7 @@ document.addEventListener('click', (e) => {
     }
     case 'fill-template': {
       refreshDiseaseKey(p);
+      if (!p.diseaseKey) { toast('未识别到病种：请先到「鉴别诊断」下拉选择病种，或新建患者时手选模板'); break; }
       const filled = fillEmptyFromTemplate(p);
       scheduleSave(); renderAll();
       toast(filled > 0 ? '已补全 ' + filled + ' 个空字段，数字请核实' : '空字段已全部填好，无需补全');
@@ -33056,7 +33053,7 @@ function openNewPatient() {
     if (sel.value === 'none') { hint.textContent = '已选择不预填：将创建空白档案，由医生自行书写。'; return; }
     const key = sel.value === 'auto' ? detectDisease(($('#npDiag').value || '') + ' ' + ($('#npChief').value || '')) : sel.value;
     const name = (DISEASE_KEYWORDS.find((x) => x.key === key) || {}).name || '';
-    hint.textContent = '识别为「' + name + '」：保存时将预填主诉、现病史、查体、中医四诊、诊断、目标与方案，医生只需核对并补数字。';
+    hint.textContent = name ? ('识别为「' + name + '」：保存时将预填主诉、现病史、查体、中医四诊、诊断、目标与方案，医生只需核对并补数字。') : '未识别到匹配病种：将创建空白档案，可从上方下拉手选模板预填。';
   };
   $('#npDiag').addEventListener('input', updateHint);
   $('#npChief').addEventListener('input', updateHint);
@@ -33656,8 +33653,24 @@ function doPrint() {
   if (!ensureIdentity('打印')) return;
   if (!guardPlaceholders()) return;
   $('#printRoot').innerHTML = printHtml(p);
-  setTimeout(() => window.print(), 60);
+  setTimeout(() => { window.__printPrepped = true; window.print(); }, 60);
 }
+
+/* 原生 Ctrl+P / Cmd+P 旁路防护：#printRoot 只在点应用内「打印」时才写，
+   用户直接按浏览器打印会拿到上一次残留或空白。beforeprint 时若应用没提前准备，
+   就用当前患者病历重填；应用已准备（doPrint/qcPrint 置了 __printPrepped）则不覆盖，
+   避免把质控表冲成病历。 */
+window.addEventListener('beforeprint', function () {
+  if (window.__printPrepped) { window.__printPrepped = false; return; }
+  try {
+    var p = P();
+    if (p && state && state.tab !== 'home') {
+      var root = document.getElementById('printRoot');
+      if (root) root.innerHTML = printHtml(p);
+    }
+  } catch (e) { /* 打印前兜底失败不影响页面 */ }
+});
+window.addEventListener('afterprint', function () { window.__printPrepped = false; });
 
 /* ---------------- 导出：多格式，尽量保留原排版 ---------------- */
 function collectCss() {
