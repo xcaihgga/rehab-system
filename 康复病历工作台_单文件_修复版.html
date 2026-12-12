@@ -1761,7 +1761,7 @@ const MMSE_ITEMS = [
 
 const KOUDA_LEVELS = [
   { v: 1, label: '1 级 · 5 秒内 1 次饮完，无呛咳', grade: '正常' },
-  { v: 2, label: '2 级 · 5–10 秒分 2 次饮完，无呛咳', grade: '可疑' },
+  { v: 2, label: '2 级 · 5 秒以上能 1 次饮完，或 5 秒内分 2 次饮完，无呛咳', grade: '可疑' },
   { v: 3, label: '3 级 · 能 1 次饮完，但有呛咳', grade: '异常' },
   { v: 4, label: '4 级 · 分 2 次以上饮完，有呛咳', grade: '异常' },
   { v: 5, label: '5 级 · 频繁呛咳，难以全部咽下', grade: '异常' }
@@ -2323,7 +2323,7 @@ const KNOWLEDGE_GROUPS = [
     type: 'table', headers: ['洼田分级', '表现', '对应进食建议'],
     rows: [
       ['1 级（正常）', '5 秒内 1 次饮完 30 mL，无呛咳', '可正常经口进食'],
-      ['2 级（可疑）', '5–10 秒分 2 次饮完，无呛咳', '慢速小口，进食时坐直、专注'],
+      ['2 级（可疑）', '5 秒以上能 1 次饮完，或 5 秒内分 2 次饮完，无呛咳', '慢速小口，进食时坐直、专注'],
       ['3 级（异常）', '能 1 次饮完，但有呛咳', '糊状或增稠液体，进食后检查口腔残留'],
       ['4 级（异常）', '分 2 次以上饮完，有呛咳', '暂停稀液体，改糊状，必要时吞咽造影评估'],
       ['5 级（异常）', '频繁呛咳，难以全部咽下', '暂停经口进食，评估管饲与吞咽治疗']
@@ -25951,19 +25951,19 @@ const PRINT_SECTIONS = [
   { no: '三', title: '既往史 / 个人史 / 家族史 / 过敏史', sec: 'chief', bind: 'record.past|record.personal|record.family|record.allergy', join: '　' },
   { no: '四', title: '体格检查', sec: 'exam', bind: 'record.vitals+record.examParts', join: '；' },
   { no: '五', title: '专科查体', sec: 'exam', bind: 'record.neuro' },
-  { no: '辅助检查', title: '辅助检查', sec: 'exam', bind: 'record.auxBoxes', join: '；' },
-  { no: '六', title: '中医四诊', sec: 'tcm', bind: 'record.tcm' },
-  { no: '七', title: '康复评定', sec: 'assess', bind: 'latest(assessment)' },
-  { no: '八', title: '初步诊断', sec: 'diag', bind: 'record.diagnoses' },
-  { no: '九', title: '鉴别诊断', sec: 'ddx', bind: 'record.diffDx.items' },
-  { no: '十', title: '康复问题与目标', sec: 'goal', bind: 'record.problems+record.goalsShort+record.goalsLong' },
-  { no: '十一', title: '康复治疗方案', sec: 'goal', bind: 'record.plan' },
-  { no: '十二', title: '病程记录', sec: 'course', bind: 'notes' },
-  { no: '十三', title: '出院医嘱', sec: 'discharge', bind: 'discharge.advice' }
+  { no: '六', title: '辅助检查', sec: 'exam', bind: 'record.auxBoxes', join: '；' },
+  { no: '七', title: '中医四诊', sec: 'tcm', bind: 'record.tcm' },
+  { no: '八', title: '康复评定', sec: 'assess', bind: 'latest(assessment)' },
+  { no: '九', title: '初步诊断', sec: 'diag', bind: 'record.diagnoses' },
+  { no: '十', title: '鉴别诊断', sec: 'ddx', bind: 'record.diffDx.items' },
+  { no: '十一', title: '康复问题与目标', sec: 'goal', bind: 'record.problems+record.goalsShort+record.goalsLong' },
+  { no: '十二', title: '康复治疗方案', sec: 'goal', bind: 'record.plan' },
+  { no: '十三', title: '病程记录', sec: 'course', bind: 'notes' },
+  { no: '十四', title: '出院医嘱', sec: 'discharge', bind: 'discharge.advice' }
 ];
 
 /* 打印章节标题单一来源：按 PRINT_SECTIONS 序号生成 h2，避免章节号/标题两处硬编码漂移。
-   no 为中文序号时输出「序号、标题」，否则仅输出标题（如「辅助检查」）。 */
+   no 为中文序号时输出「序号、标题」，保证打印稿章节号连续无断档。 */
 function printHead(i, suffix) {
   const s = PRINT_SECTIONS[i];
   const label = (/^[一二三四五六七八九十]+$/.test(s.no) ? s.no + '、' : '') + s.title;
@@ -26094,8 +26094,22 @@ function bergGrade(v) {
 function mmseTotal(a) {
   return MMSE_ITEMS.reduce((s, it) => s + Number((a.mmse || {})[it.key] || 0), 0);
 }
-function mmseGrade(v) {
-  if (v >= 27) return { label: '认知正常', level: 'ok' };
+/* 从个人史「文化程度 __」识别教育层级，供 MMSE 判读校正。
+   临床口径（来源：检查报告 A3）：文盲 ≤17、小学 ≤20、中学及以上 ≤24 为认知受损。
+   识别不到时返回 undefined，mmseGrade 退回不分层的 27 分划界，保持既有判读不变。 */
+function eduLevelOf(p) {
+  const txt = asStr((p && p.record && p.record.personal) || '');
+  const m = /文化程度\s*([^；;。\n]+)/.exec(txt);
+  const s = (m ? m[1] : '').trim();
+  if (!s || /^__+$/.test(s) || /未填|不详/.test(s)) return undefined;
+  if (/文盲|不识字|未上学|半文盲/.test(s)) return 'illiterate';
+  if (/小学/.test(s)) return 'primary';
+  if (/中学|初中|高中|中专|职高|职中|技校|大专|本科|学士|硕士|博士|研究生|大学|学院/.test(s)) return 'secondary';
+  return undefined;
+}
+function mmseGrade(v, edu) {
+  const normal = edu === 'illiterate' ? 18 : edu === 'primary' ? 21 : edu === 'secondary' ? 25 : 27;
+  if (v >= normal) return { label: '认知正常', level: 'ok' };
   if (v >= 21) return { label: '轻度认知障碍', level: 'warn' };
   if (v >= 10) return { label: '中度认知障碍', level: 'bad' };
   return { label: '重度认知障碍', level: 'bad' };
@@ -26904,7 +26918,7 @@ function assessmentItems(p, a) {
   if (isTouched(a, 'berg') && !isNA(a, 'berg')) add('平衡（Berg）', bg + ' 分（' + bergGrade(bg).label + '）');
   if (isTouched(a, 'holden') && !isNA(a, 'holden')) add('步行（Holden）', a.holden + ' 级');
   if (isTouched(a, 'kouda') && (isStroke || Number(a.kouda) >= 2)) add('吞咽（洼田饮水试验）', a.kouda + ' 级（' + k.label.split(' · ')[0] + '）');
-  if (isTouched(a, 'mmse') && (isStroke || ms < 27)) add('认知（MMSE）', ms + ' 分（' + mmseGrade(ms).label + '）');
+  if (isTouched(a, 'mmse') && (isStroke || ms < 27)) add('认知（MMSE）', ms + ' 分（' + mmseGrade(ms, eduLevelOf(p)).label + '）');
   if (isTouched(a, 'vas') && Number(a.vas) > 0) add('疼痛（VAS）', a.vas + ' 分');
   state.customScales.filter((d) => d.inNarrative).forEach((d) => {
     if (!hasCustomValue(a, d)) return;   // 0 分可能是真实结果，按"是否有值"判断而不是按分数判断
@@ -27105,7 +27119,7 @@ function buildDischargeSummary(p) {
   const a = latest(p), first = p.assessments[0];
   const b = a ? barthelTotal(a) : 0, bg = a ? bergTotal(a) : 0, ms = a ? mmseTotal(a) : 0;
   const b0 = first ? barthelTotal(first) : b;
-  const go = '予' + (p.record.plan || '康复评定及综合康复治疗') + (p.notes.length ? ' 等治疗，期间完成 ' + p.notes.length + ' 次病程记录。' : '');
+  const go = '予' + (p.record.plan || '康复评定及综合康复治疗') + (p.notes.length ? ' 等治疗，期间完成 ' + p.notes.length + ' 次病程记录。' : '。');
   /* 小结里的分数只写已评定的量表：没录的料量表不出现"0 分"，也不写"入院 0 分" */
   const scoreSegs = [];
   if (isTouched(a, 'barthel')) scoreSegs.push('Barthel 指数 ' + b + ' 分（' + barthelGrade(b).label + (isTouched(first, 'barthel') ? '，入院 ' + b0 + ' 分' : '') + '）');
@@ -27115,9 +27129,9 @@ function buildDischargeSummary(p) {
   const cd = chiefDays(p);
   if (cd) present = present.replace(/__\s*天前/, cd + ' 天前');
   const dx = fullDiagnoses(p).join('、') || p.diagShort;
-  return '患者' + p.name + '，' + (p.gender || '—') + '，' + (p.age === '' || p.age == null ? '—' : p.age) + ' 岁，因「' + (chiefText(p) || p.diagShort) + '」于 ' + p.admitDate + ' 入院。' +
+  return '患者' + p.name + '，' + (p.gender || '—') + '，' + (p.age === '' || p.age == null ? '—' : p.age) + ' 岁，因「' + (chiefText(p) || p.diagShort || '—') + '」于 ' + p.admitDate + ' 入院。' +
     (present ? '入院时' + present.slice(0, 90) + '。' : '') +
-    '入院诊断：' + dx + '。' + go +
+    '入院诊断：' + (dx || '—') + '。' + go +
     '出院时神志清，精神可，' + (p.side && p.side !== '双侧' ? p.side + '侧肢体' : '肢体') + '运动功能较入院改善' +
     (scoreSegs.length ? '，' + scoreSegs.join('，') : '') + '。' +
     '嘱继续康复训练、规律服药，按期复诊。';
@@ -29732,11 +29746,12 @@ function assessInsight(p, a, prev) {
   }
   if (isTouched(a, 'mmse')) {
     const ms = mmseTotal(a);
-    const t = ms >= 27 ? '认知筛查正常，可配合多步骤指令训练。'
-      : ms >= 21 ? '轻度认知障碍：指令需简短、分步、重复，训练配合度可能受影响。'
+    const mg = mmseGrade(ms, eduLevelOf(p));
+    const t = mg.level === 'ok' ? '认知筛查正常，可配合多步骤指令训练。'
+      : mg.label.indexOf('轻度') >= 0 ? '轻度认知障碍：指令需简短、分步、重复，训练配合度可能受影响。'
       : '中重度认知障碍：需家属陪同与简化指令，注意走失与误服风险。';
-    if (ms < 24) { risks.push('认知障碍影响训练配合与居家安全'); nexts.push('认知训练与家属看护教育'); }
-    pts.push({ k: '认知 · MMSE ' + ms + ' 分（' + mmseGrade(ms).label + '）' + dlt('mmse', mmseTotal), t });
+    if (mg.level !== 'ok') { risks.push('认知障碍影响训练配合与居家安全'); nexts.push('认知训练与家属看护教育'); }
+    pts.push({ k: '认知 · MMSE ' + ms + ' 分（' + mg.label + '）' + dlt('mmse', mmseTotal), t });
   }
   if (isTouched(a, 'vas')) {
     const v = Number(a.vas);
@@ -30000,7 +30015,7 @@ function assessSpecial(p, a) {
   }).join('');
   const mmse = scaleCard('MMSE 简易精神状态检查', '总分 30 分 · 需结合受教育程度判读',
     isTouched(a, 'mmse') ? '<span class="val">' + ms + '</span><span class="max">/30</span>' : '<span class="val">—</span><span class="max">未评定</span>',
-    isTouched(a, 'mmse') ? mmseGrade(ms) : { label: '未评定', level: '' },
+    isTouched(a, 'mmse') ? mmseGrade(ms, eduLevelOf(p)) : { label: '未评定', level: '' },
     '<div class="mmse-grid">' + mmseRows + '</div>',
     '27–30 分认知正常；21–26 分轻度认知障碍；10–20 分中度；<10 分重度。文盲、低教育程度者 cutoff 需下调。');
 
@@ -30292,7 +30307,7 @@ function noteSkeleton(p, type) {
       '初步诊断：' + diag + '。\n' +
       '鉴别诊断：__（按支持点、不支持点、建议检查逐项分析）。\n' +
       '【康复计划与指导】\n' +
-      '近期目标：' + (r.goalsShort || '__') + '；康复方案：' + (r.plan || '__') + '；已行跌倒 / 压疮 / 误吸风险告知及家属沟通。';
+      '近期目标：' + (r.goalsShort || '__').replace(/[。；\s]+$/, '') + '；康复方案：' + (r.plan || '__').replace(/[。；\s]+$/, '') + '；已行跌倒 / 压疮 / 误吸风险告知及家属沟通。';
   }
   if (type === 'round') {
     const who = state.supervisor ? ((state.doctorTitle ? state.doctorTitle + ' ' : '') + state.supervisor) : doctorLabel();
@@ -33270,6 +33285,7 @@ function saveScaleFromForm(sid) {
 function deleteScale(sid) {
   const d = state.customScales.find((x) => x.id === sid);
   if (!d) return;
+  if (!window.confirm('删除量表「' + d.title + '」后，所有患者历次评估中该量表的历史评分将被一并清除，且无法恢复。确认删除？')) return;
   state.customScales = state.customScales.filter((x) => x.id !== sid);
   // 内置扩展量表被手动删除后记入 seedRemoved，刷新后不再自动补回
   if (String(sid).indexOf('u_seed_') === 0) state.seedRemoved = asArr(state.seedRemoved).concat(sid).filter((v, i, a) => a.indexOf(v) === i);
@@ -33575,7 +33591,7 @@ function printHtml(p) {
   const tcmParts = [['舌质', tcm.tongueBody], ['舌苔', tcm.tongueCoating], ['脉象', tcm.pulse], ['神色形态', tcm.look], ['声息气味', tcm.hearing], ['问诊', tcm.ask], ['辨证分型', tcm.pattern]]
     .filter((x) => (x[1] || '').trim()).map((x) => x[0] + '：' + esc(x[1]));
   const ddxItems = ((r.diffDx || {}).items || []).filter((x) => [x.d, x.support, x.against, x.advice].some((v) => (v || '').trim()));
-  const ddxPrint = ddxItems.length ? printHead(9) + '<p>' + ddxItems.map((x, i) => {
+  const ddxPrint = printHead(9) + (ddxItems.length ? '<p>' + ddxItems.map((x, i) => {
     const lines = [(i + 1) + '. ' + esc(x.d || '—') + '：' + esc(x.support || '—')];
     if ((x.against || '').trim()) lines.push('　不支持：' + esc(x.against));
     if ((x.advice || '').trim()) {
@@ -33584,7 +33600,7 @@ function printHtml(p) {
       if (ev) lines.push('　现有结果（' + esc(ev.label) + '）：' + esc(ev.text));
     }
     return lines.join('<br>');
-  }).join('<br>') + '</p>' : '';
+  }).join('<br>') + '</p>' : '<p>本次未记录鉴别诊断。</p>');
   const adv = (p.discharge.advice || []).filter((_, i) => (p.discharge.checked || []).indexOf(i) >= 0);
   /* 评定段只列"真录过"的肌群：以前 6 行全表铺开，没录的格子全是"—"，打印出来像一堆空表 */
   const mmtRowsHtml = MMT_GROUPS.filter((g) => {
@@ -33626,7 +33642,7 @@ function printHtml(p) {
     printHead(10) + '<p>问题：' + (r.problems.map(esc).join('；') || '—') + '</p><p><span class="inline-label">短期目标：</span><span data-edit="record.goalsShort">' + esc(r.goalsShort || '—') + '</span></p><p><span class="inline-label">长期目标：</span><span data-edit="record.goalsLong">' + esc(r.goalsLong || '—') + '</span></p>'
     + (asStr(r.reviewDate) || asStr(r.reviewItems) ? '<p><span class="inline-label">计划复评：</span>' + esc(asStr(r.reviewDate) || '待定') + (asStr(r.reviewItems) ? '　复评项目：' + esc(r.reviewItems) : '') + '</p>' : '') +
     printHead(11) + '<p data-edit="record.plan">' + esc(r.plan || '—') + '</p>' + planItemsHtml + medsHtml +
-    (notes ? printHead(12) + notes : '') +
+    printHead(12) + (notes || '<p>本次未记录病程记录。</p>') +
     (adv.length ? printHead(13) + '<p>' + adv.map((x, i) => (i + 1) + '. ' + esc(x)).join('<br>') + '</p>' : '') +
     '<div class="signrow"><div class="psign">记录医师：' + esc(doctorLabel() || '—') + '</div><div class="psign">审核医师：' + esc(state.supervisor || '—') + '</div></div></div>';
 }
