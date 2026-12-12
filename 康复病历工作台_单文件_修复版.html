@@ -5346,7 +5346,7 @@ const DISEASE_KEYWORDS = [
   { key: 'facialPalsy', name: '特发性面神经炎',
     words: ['面神经炎', '周围性面瘫', '面瘫', '闭目不全', 'House-Brackmann', '贝尔麻痹', '面神经麻痹', 'Bell麻痹', '额纹变浅', '鼻唇沟变浅', '面部僵硬', '鼓腮漏气', '示齿不对称'] },
   { key: 'shoulderHand', name: '肩手综合征',
-    words: ['肩手综合征', '手部肿胀', '反射性交感神经'] /* 移除"CRPS"：与 chronicPain 撞词，数组前者 shoulderHand 误胜；CRPS 是更宽类目归 chronicPain，肩手综合征靠"肩手综合征/反射性交感神经"识别 */ },
+    words: ['肩手综合征', '反射性交感神经'] /* 移除"CRPS"：与 chronicPain 撞词，数组前者 shoulderHand 误胜；CRPS 是更宽类目归 chronicPain。移除"手部肿胀"：外伤/感染/淋巴水肿都可能手肿，属泛化症状词，单看会把非肩手综合征患者误标；肩手综合征靠"肩手综合征/反射性交感神经"识别 */ },
   { key: 'dpgp', name: '糖尿病周围神经病变',
     words: ['糖尿病周围神经', '袜套样', '痛性神经病变', 'DPN'] },
   { key: 'icuAw', name: '重症后康复（ICU-AW）',
