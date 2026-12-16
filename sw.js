@@ -2,7 +2,7 @@
    策略：预缓存核心壳文件（HTML/manifest/sw/图标），动态缓存同源资源
    版本变更会触发新缓存名，旧缓存 activate 时清理
 */
-var CACHE_VERSION = 'rehab-desk-v1';
+var CACHE_VERSION = 'rehab-desk-v2';
 var PRECACHE_URLS = [
   './',
   './index.html',
